@@ -3,6 +3,10 @@
 [![smithery badge](https://smithery.ai/badge/@anpigon/mcp-server-obsidian-omnisearch)](https://smithery.ai/server/@anpigon/mcp-server-obsidian-omnisearch)
 A FastMCP-based server that provides Obsidian vault search functionality through a REST API interface.
 
+<a href="https://glama.ai/mcp/servers/@anpigon/mcp-server-obsidian-omnisearch">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/@anpigon/mcp-server-obsidian-omnisearch/badge" alt="Obsidian Omnisearch Server MCP server" />
+</a>
+
 ## Overview
 
 This project implements a search service that allows you to search through Obsidian vault notes programmatically. It uses FastMCP to expose the search functionality as a tool that can be integrated with other services.
