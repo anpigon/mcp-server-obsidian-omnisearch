@@ -13,7 +13,8 @@ def serve(obsidian_vault_path: str):
         The returned paths can be used with the read_note tool to view the note contents.
         """
         try:
-            search_url: str = "http://localhost:51361/search?q={query}"
+            omnisearch_port = os.environ.get("OMNISEARCH_PORT", "51361")
+            search_url: str = f"http://localhost:{omnisearch_port}/search?q={{query}}"
             response = requests.get(search_url.format(query=quote(query)))
             response.raise_for_status()  # Raise an exception for bad status codes
             json_response = response.json()
