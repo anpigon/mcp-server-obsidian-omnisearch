@@ -1,0 +1,43 @@
+name: Org Quality Security Gate
+
+'on':
+  pull_request:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  quality_and_security:
+    name: quality_and_security
+    if: ${{ hashFiles('.github/workflows/code-quality.yml') != '' }}
+    uses: ./.github/workflows/code-quality.yml
+    secrets: inherit
+
+  codeql:
+    name: codeql
+    if: ${{ hashFiles('.github/workflows/code-quality.yml') != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - name: CodeQL handled by reusable gate
+        run: echo "CodeQL is enforced by .github/workflows/code-quality.yml"
+
+  missing_reusable_gate:
+    name: missing_reusable_gate
+    if: ${{ hashFiles('.github/workflows/code-quality.yml') == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require reusable gate
+        run: |
+          echo "Missing required reusable workflow: .github/workflows/code-quality.yml"
+          exit 1
