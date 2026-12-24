@@ -14,9 +14,12 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from unittest import mock
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+
+from mcp_server_obsidian_omnisearch import server
 
 OMNISEARCH_PORT = 51361  # hard-coded in server.py
 SECRET = "OUTSIDE-SECRET-CONTENT"
@@ -125,6 +128,41 @@ class ReadNoteTest(unittest.TestCase):
             "bad\0name.md",
         )
         self.assertEqual(len({tuple(texts) for _, texts in results}), 1, results)
+
+    @unittest.skipIf(
+        os.name == "nt" or os.geteuid() == 0, "needs POSIX permissions as non-root"
+    )
+    def test_unreadable_note_looks_like_any_other_rejection(self):
+        (self.vault / "locked.md").write_text("hello", encoding="utf-8")
+        (self.vault / "locked.md").chmod(0)
+        results = self.assert_rejected("locked.md", "missing.md")
+        self.assertEqual(results[0], results[1])
+
+    @unittest.skipIf(os.name == "nt", "no dir_fd support on Windows")
+    def test_link_swapped_in_after_the_check_is_not_followed(self):
+        (self.outside / "한글 노트.md").write_text(SECRET, encoding="utf-8")
+        check = server.resolve_note_path
+
+        def swap(target, replacement):
+            def check_then_swap(*args):
+                checked = check(*args)
+                target.rename(self.tmp / "moved-away")
+                target.symlink_to(replacement)
+                return checked
+
+            return check_then_swap
+
+        for path, target, replacement in (
+            ("note.md", self.vault / "note.md", self.outside / "secret.md"),
+            ("폴더/한글 노트.md", self.vault / "폴더", self.outside),
+        ):
+            with self.subTest(path=path):
+                with mock.patch.object(
+                    server, "resolve_note_path", swap(target, replacement)
+                ):
+                    with self.assertRaisesRegex(ValueError, "Not a readable note"):
+                        server.read_vault_note(str(self.vault), path)
+                (self.tmp / "moved-away").rename(self.tmp / f"old-{target.name}")
 
     def test_vault_given_through_symlink(self):
         link = self.tmp / "vault-link"
