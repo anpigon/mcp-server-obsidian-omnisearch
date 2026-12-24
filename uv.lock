@@ -450,7 +450,7 @@ dev = [
 requires-dist = [
     { name = "aiohttp", specifier = ">=3.11.9" },
     { name = "asyncio", specifier = ">=3.4.3" },
-    { name = "fastmcp", specifier = ">=0.3.3" },
+    { name = "fastmcp", specifier = ">=0.3.3,<5" },
     { name = "requests", specifier = ">=2.32.3" },
 ]
 
