@@ -40,7 +40,7 @@ cd mcp-server-obsidian-omnisearch
 
 2. Install dependencies:
 ```bash
-uv install
+uv sync
 ```
 
 ## Configuration
@@ -48,7 +48,7 @@ uv install
 The Obsidian vault path is now provided as a command line argument when running the server:
 
 ```bash
-python server.py /path/to/your/obsidian/vault
+uv run mcp-server-obsidian-omnisearch /path/to/your/obsidian/vault
 ```
 
 ## Usage
