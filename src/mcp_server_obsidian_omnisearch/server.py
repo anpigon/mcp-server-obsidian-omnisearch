@@ -24,9 +24,6 @@ def resolve_note_path(vault_path: str, filepath: str) -> Path:
 
 
 def serve(obsidian_vault_path: str):
-    # Search results must stay valid for read_note, which resolves relative
-    # paths against the vault rather than the working directory.
-    obsidian_vault_path = os.path.join(os.getcwd(), obsidian_vault_path)
     mcp = FastMCP("obsidian-omnisearch", log_level="ERROR")
 
     @mcp.tool()
@@ -42,11 +39,14 @@ def serve(obsidian_vault_path: str):
             sorted_results = sorted(
                 json_response, key=lambda x: x["score"], reverse=True
             )
+            # Absolute even if the vault argument is relative, because
+            # read_note resolves relative paths against the vault.
+            vault = os.path.join(os.getcwd(), obsidian_vault_path)
             return [
                 f"<title>{item['basename']}</title>\n"
                 f"<excerpt>{item['excerpt']}</excerpt>\n"
                 f"<score>{item['score']}</score>\n"
-                f"<filepath>{os.path.join(obsidian_vault_path, item['path'].lstrip('/'))}</filepath>"
+                f"<filepath>{os.path.join(vault, item['path'].lstrip('/'))}</filepath>"
                 for item in sorted_results
             ]
 

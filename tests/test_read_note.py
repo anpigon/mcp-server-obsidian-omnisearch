@@ -1,6 +1,7 @@
 """Drive the real server over stdio with a throwaway vault.
 
 Run: uv run --frozen python -m unittest discover -s tests -v
+Set SERVER_PYTHON to test another installation, e.g. a freshly built wheel.
 """
 
 import asyncio
@@ -26,7 +27,7 @@ def call_tools(vault, calls, cwd=None):
 
     async def run():
         params = StdioServerParameters(
-            command=sys.executable,
+            command=os.environ.get("SERVER_PYTHON", sys.executable),
             args=["-m", "mcp_server_obsidian_omnisearch", str(vault)],
         )
         async with stdio_client(params) as (read, write):
