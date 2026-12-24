@@ -67,7 +67,7 @@ def read_vault_note(vault_path: str, filepath: str) -> str:
 
 
 def serve(obsidian_vault_path: str):
-    mcp = FastMCP("obsidian-omnisearch", log_level="ERROR")
+    mcp = FastMCP("obsidian-omnisearch")
 
     @mcp.tool()
     def obsidian_notes_search(query: str):
